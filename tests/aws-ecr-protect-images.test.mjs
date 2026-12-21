@@ -59,6 +59,8 @@ function setup(t, count = 3) {
     async function ecr(op, input, region) {
         calls.push({ op, input, region });
         const { repositoryName, imageDigest, imageTag } = input;
+        const name = s.reject?.(repositoryName);
+        if (name) throw Object.assign(new Error("example"), { name });
         if (op === "PutImage") {
             assert.equal(input.imageManifest, "manifest-" + imageDigest);
             assert.equal(input.imageManifestMediaType, "application/example");
@@ -170,6 +172,26 @@ test("missing history warns and backfills, other errors block writes", async t =
     s.failure = id => id.imageDigest === "B" && "KmsError";
     await assert.rejects(s.run(), /KmsError/);
     assert.equal(s.tags.size, 0);
+});
+
+test("denied and missing repositories are skipped with a warning, other errors fail", async t => {
+    const s = setup(t, 2);
+    s.history.push(release("previous", "B", 2));
+    s.history[1].revision.containerImages = [container("B", "old-app")];
+    s.reject = repository => repository === "old-app" && "AccessDeniedException";
+    await s.run();
+    assert.deepEqual(s.values(), ["A", "A"]);
+    assert.deepEqual(s.warnings, [["api/old-app: skipped, AccessDeniedException"]]);
+    assert.deepEqual(s.logs.at(-1), ["api: checked 2 repositories, skipped 1"]);
+
+    s.tags.clear();
+    s.writes.length = 0;
+    s.reject = () => "RepositoryNotFoundException";
+    await s.run();
+    assert.equal(s.writes.length, 0);
+
+    s.reject = () => "ThrottlingException";
+    await assert.rejects(s.run(), /api\/app: example/);
 });
 
 test("a tag lookup failure stops writes", async t => {

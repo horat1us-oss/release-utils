@@ -1,6 +1,6 @@
 {
   "name": "@horat1us/release-utils",
-  "version": "7.3.0",
+  "version": "7.3.1",
   "description": "CI/CD utilities: release version bumps, Docker image builds, AWS ECS deploys, CodeBuild Git env export and Telegram deploy and alarm notifications",
   "keywords": [
     "release",

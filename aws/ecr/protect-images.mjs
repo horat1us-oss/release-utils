@@ -126,6 +126,9 @@ async function protect(ecr, repositoryName, registryId, tags, candidates) {
     }
 }
 
+// Repositories the role cannot read or that no longer exist hold nothing the handler can protect.
+const SKIPPED_ERRORS = ["AccessDeniedException", "RepositoryNotFoundException"];
+
 function parseService(arn) {
     const match = typeof arn === "string" && /^arn:aws[a-z-]*:ecs:([a-z0-9-]+):(\d{12}):service\/([\w-]+)\/([\w-]+)$/.exec(arn);
     if (!match) throw new Error("Expected a long ECS service ARN");
@@ -159,14 +162,20 @@ export function createHandler({
             const tags = Array.from({ length: count }, (_, i) => `${prefix}-${name}-${i + 1}`);
             const registry = `${account}.dkr.ecr.${region}.amazonaws.com/`;
             const repositories = await collectImages((op, input) => ecs(op, input, region), cluster, name, deployments, registry);
+            let skipped = 0;
             for (const [repository, candidates] of repositories) {
                 try {
                     await protect((op, input) => ecr(op, input, region), repository, account, tags, candidates);
                 } catch (error) {
-                    record(`${name}/${repository}`, error);
+                    if (!SKIPPED_ERRORS.includes(error.name)) {
+                        record(`${name}/${repository}`, error);
+                        continue;
+                    }
+                    console.warn(`${name}/${repository}: skipped, ${error.name}`);
+                    skipped++;
                 }
             }
-            console.log(`${name}: checked ${repositories.size} repositories`);
+            console.log(`${name}: checked ${repositories.size} repositories` + (skipped ? `, skipped ${skipped}` : ""));
         }
 
         async function describe(cluster, services, region) {

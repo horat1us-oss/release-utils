@@ -1,5 +1,10 @@
 # Changelog
 
+## [7.3.1] - 2026-12-21
+
+### Fixed
+- [`aws/ecr-protect-images`](docs/aws-ecr-protect-images.md) skips a repository that answers `AccessDeniedException` or `RepositoryNotFoundException` with a warning, for running and earlier images alike, instead of failing the run. Other errors still fail it.
+
 ## [7.3.0] - 2026-12-19
 
 ### Added

@@ -23,6 +23,12 @@ Grant `ecs:DescribeServices`, `ecs:ListServices`, `ecs:DescribeTaskDefinition`,
 `ecs:ListServiceDeployments`, `ecs:DescribeServiceRevisions`, `ecr:BatchGetImage`
 and `ecr:PutImage`. The handler never deletes tags or images.
 
+A repository that answers `AccessDeniedException` or `RepositoryNotFoundException`
+is skipped with a warning such as `api/example-app: skipped, AccessDeniedException`,
+and the service's summary line ends with `skipped 1`. These runs succeed, so to
+catch a misconfigured role, alarm on a CloudWatch Logs metric filter for
+`"skipped, AccessDeniedException"` in the function's log group.
+
 ## Repository setup
 
 1. Allow tags matching `ProtectedImage-*` to move with
@@ -52,7 +58,8 @@ from `resources[0]` and gets the account, region, cluster and service from it.
 Also invoke with constant input `{"clusters":["example-cluster"]}` initially
 and on a schedule to cover every service and repair missed events. Cluster
 ARNs work too. Alarm on Lambda `Errors`. The handler skips missing and inactive
-services, continues after individual failures and reports them together.
+services and unreadable or missing repositories, continues after individual
+failures and reports them together.
 
 ## Selection and limits
 
@@ -67,7 +74,8 @@ services, continues after individual failures and reports them together.
   Without a revision it reads the task definition. If only a source tag
   is available, ECR resolves it as of today. Keep source tags immutable.
 - Missing historical images are skipped. Unreadable active images, too many
-  active digests or other lookup errors block writes to that repository.
+  active digests or other lookup errors in a readable repository block writes
+  to that repository.
 - Priority order is best effort. A needed digest keeps its last tag until
   another tag protects it, so a swap may stay in its existing order.
   Concurrent invocations have no lock. A later run repairs partial updates.

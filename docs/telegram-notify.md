@@ -65,7 +65,7 @@ await sendAlarmNotice({
 }, { telegram: { botApiKey, chatId } });
 ~~~
 
-Only a nonblank name and state are required. Both state fields accept 🔴 `alarm`,
+Only a nonblank name and state are required. An optional `note` is shown as a plain quote. Both state fields accept 🔴 `alarm`,
 🟢 `ok` and ⚪ `insufficient_data`. An OK after an alarm gets `#resolved`, other OKs get `#ok`.
 Use an HTTP(S) URL with style `link` (default) or `button`. Alarms follow failure sound settings,
 other states follow success settings. Without an explicit thread ID the environment and default

@@ -19,6 +19,29 @@ function recoveryTargets(record, start) {
     return targets;
 }
 
+function parseDetails(value) {
+    if (!["", "true", "false"].includes(value)) {
+        throw new Error(`Invalid TELEGRAM_ALARM_DETAILS "${value}". Valid values: true, false`);
+    }
+    return value === "true";
+}
+
+// The description and the latest values, for example "Too many errors.\nValues: 12, 31 (threshold: 20)".
+function alarmNote({ configuration, state }) {
+    let data;
+    try {
+        data = JSON.parse(state.reasonData);
+    } catch {
+        // Absent when the state was set by hand. The notice goes out without values.
+    }
+    const values = Array.isArray(data?.recentDatapoints) ? data.recentDatapoints.filter(Number.isFinite).slice(-5) : [];
+    const line = values.length && Number.isFinite(data.threshold)
+        && `${values.length > 1 ? "Values" : "Value"}: ${values.map(formatValue).join(", ")} (threshold: ${data.threshold})`;
+    return [trim(configuration?.description), line].filter(Boolean).join("\n");
+}
+
+const formatValue = (value) => Number.isInteger(value) ? value : Number(value.toPrecision(6));
+
 export const createHandler = ({
     cloudwatch = lazyClient(() => import("@aws-sdk/client-cloudwatch"), "CloudWatchClient"),
     ssm, send = sendAlarmNotice, env,
@@ -53,6 +76,7 @@ export const createHandler = ({
         }
 
         const vars = env ?? process.env;
+        const details = parseDetails(trim(vars.TELEGRAM_ALARM_DETAILS));
         const telegram = await telegramOptions(vars);
         const { Tags = [] } = await cloudwatch("ListTagsForResource", { ResourceARN: arn });
         const read = (key, fallback) => {
@@ -76,6 +100,7 @@ export const createHandler = ({
             organization: trim(vars.RELEASE_ORGANIZATION) || read("RELEASE_ORGANIZATION_TAG", "ReleaseOrganization"),
             project: read("RELEASE_PROJECT_TAG", "ReleaseProject"),
             environment, tags: read("NOTIFICATION_TAGS_TAG", "NotificationTags")?.split(/\s+/),
+            note: details && state === "ALARM" ? alarmNote(detail) : undefined,
             alarmUrl: { url, style: "button" },
         }, options);
 

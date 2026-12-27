@@ -79,8 +79,8 @@ to `ALARM` notices. Read the descriptions first: everyone in the chat will see t
 #alarm · #production · #us_west_2
 ~~~
 
-Up to five values are shown, the newest last, rounded to six significant digits. The line is left out
-without a numeric value and threshold: a state set by hand, missing data, composite and anomaly
+Up to five values are shown, the newest last. Fractions are rounded to six significant digits, integers
+and the threshold are shown as they are. The line is left out without a numeric value and threshold: a state set by hand, missing data, composite and anomaly
 detection alarms. Both parts come from the event and need no permission.
 
 ## Routing by resource tag

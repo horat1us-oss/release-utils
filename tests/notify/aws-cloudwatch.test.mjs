@@ -108,13 +108,12 @@ for (const [name, current, previous, expected] of [
     };
 }
 
-// The notice text between the header and the hashtags.
-async function noteFor({ setting = "true", value = "ALARM", description = "Check <the> release.", reasonData }) {
+async function textFor({ setting = "true", value = "ALARM", description = "Check <the> release.", reasonData }) {
     const { handler, notices } = setup({}, { env: { ...env, TELEGRAM_ALARM_DETAILS: setting } });
     await handler({ ...event, detail: {
         ...event.detail, configuration: { description }, state: { value, reason: "private", reasonData },
     } });
-    return notices[0].text.split("\n\n").slice(1, -1).join("\n\n");
+    return notices[0].text;
 }
 const reason = (recentDatapoints, threshold = 20) => JSON.stringify({ version: "1.0", recentDatapoints, threshold });
 const quote = (text) => `<blockquote>${text}</blockquote>`;
@@ -134,7 +133,10 @@ for (const [name, input, expected] of [
     ["details of OK", { value: "OK", reasonData: reason([1]) }, ""],
     ["details of insufficient data", { value: "INSUFFICIENT_DATA", reasonData: reason([]) }, ""],
 ]) {
-    cases[name] = async () => assert.equal(await noteFor(input), expected);
+    const emoji = { OK: "🟢", INSUFFICIENT_DATA: "⚪" }[input.value] ?? "🔴";
+    const tag = { OK: "ok", INSUFFICIENT_DATA: "insufficient_data" }[input.value] ?? "alarm";
+    const text = [emoji + " Latency / API", expected, `#${tag} · #us_west_2`].filter(Boolean).join("\n\n");
+    cases[name] = async () => assert.equal(await textFor(input), text);
 }
 cases["invalid details setting"] = async () => {
     const { handler, calls } = setup({}, { env: { ...env, TELEGRAM_ALARM_DETAILS: "yes" } });

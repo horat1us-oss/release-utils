@@ -107,6 +107,40 @@ for (const [name, current, previous, expected] of [
         assert.equal(notices[0].text, expected);
     };
 }
+
+// The notice text between the header and the hashtags.
+async function noteFor({ setting = "true", value = "ALARM", description = "Check <the> release.", reasonData }) {
+    const { handler, notices } = setup({}, { env: { ...env, TELEGRAM_ALARM_DETAILS: setting } });
+    await handler({ ...event, detail: {
+        ...event.detail, configuration: { description }, state: { value, reason: "private", reasonData },
+    } });
+    return notices[0].text.split("\n\n").slice(1, -1).join("\n\n");
+}
+const reason = (recentDatapoints, threshold = 20) => JSON.stringify({ version: "1.0", recentDatapoints, threshold });
+const quote = (text) => `<blockquote>${text}</blockquote>`;
+const description = "Check &lt;the&gt; release.";
+for (const [name, input, expected] of [
+    ["details unset", { setting: null, reasonData: reason([31]) }, ""],
+    ["details false", { setting: "false", reasonData: reason([31]) }, ""],
+    ["one value", { setting: " true ", reasonData: reason([31]) }, quote(description + "\nValue: 31 (threshold: 20)")],
+    ["last five values", { reasonData: reason([1, 2, 3, 4, 5, 6]) }, quote(description + "\nValues: 2, 3, 4, 5, 6 (threshold: 20)")],
+    ["fractions", { reasonData: reason([99.50160229693434, 0.5], 99.95) }, quote(description + "\nValues: 99.5016, 0.5 (threshold: 99.95)")],
+    ["only a value", { description: " ", reasonData: reason([31]) }, quote("Value: 31 (threshold: 20)")],
+    ["neither", { description: null }, ""],
+    ["missing data", { reasonData: reason([]) }, quote(description)],
+    ["composite alarm", { reasonData: JSON.stringify({ triggeringAlarms: [] }) }, quote(description)],
+    ["anomaly detection", { reasonData: JSON.stringify({ recentDatapoints: [1], recentUpperThresholds: [0.3] }) }, quote(description)],
+    ["broken reason data", { reasonData: "{" }, quote(description)],
+    ["details of OK", { value: "OK", reasonData: reason([1]) }, ""],
+    ["details of insufficient data", { value: "INSUFFICIENT_DATA", reasonData: reason([]) }, ""],
+]) {
+    cases[name] = async () => assert.equal(await noteFor(input), expected);
+}
+cases["invalid details setting"] = async () => {
+    const { handler, calls } = setup({}, { env: { ...env, TELEGRAM_ALARM_DETAILS: "yes" } });
+    await assert.rejects(handler(event), /Invalid TELEGRAM_ALARM_DETAILS "yes"/);
+    assert.deepEqual(calls, []);
+};
 for (const [name, run] of Object.entries(cases)) {
     test("CloudWatch: " + name, run);
 }

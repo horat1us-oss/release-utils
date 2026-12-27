@@ -48,6 +48,10 @@ const cases = {
         const payload = await preview({ name: "<X>", project: "A&B", alarmUrl: { url } });
         assert.equal(payload.text, '🔴 <b>A&amp;B</b> · &lt;X&gt;\n\n#a_b\n#alarm\n\n<a href="https://example.org/alarm">Open ↗</a>');
     },
+    async note() {
+        assert.equal((await preview({ note: " 1 < 2\nCheck it. " })).text, "🔴 High latency\n\n<blockquote>1 &lt; 2\nCheck it.</blockquote>\n\n#alarm");
+        assert.equal((await preview({ note: " " })).text, "🔴 High latency\n\n#alarm");
+    },
     async "invalid URL"() {
         for (const url of ["", "file:///test"]) {
             await assert.rejects(preview({ alarmUrl: { url, style: "button" } }), /URL/);

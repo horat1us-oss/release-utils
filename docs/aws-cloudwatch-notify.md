@@ -43,9 +43,10 @@ The Open button uses the event region and URL-encoded alarm name. No SNS wrapper
 | `TELEGRAM_THREAD_ID` | No | Explicit forum topic |
 | `TELEGRAM_THREAD_MAP` | No | [Forum topic map](telegram-notify.md#forum-topics) |
 | `TELEGRAM_SILENT` | No | [Silent mode](telegram-notify.md#silent-notifications), default `non-prod` |
+| `TELEGRAM_ALARM_DETAILS` | No | `true` adds the [description and values](#description-and-values), default `false`, direct value only |
 | `TELEGRAM_MESSAGE_TAG` | No | Alarm tag key for [recovery replies](#recovery-replies), direct value only |
 
-Except for `TELEGRAM_MESSAGE_TAG`, set each value directly or supply a parameter name in its `_PARAMETER` variant.
+Except for `TELEGRAM_ALARM_DETAILS` and `TELEGRAM_MESSAGE_TAG`, set each value directly or supply a parameter name in its `_PARAMETER` variant.
 Grant `ssm:GetParameter` on those parameters and `kms:Decrypt` for a customer-managed key.
 Successful reads are cached per function container.
 
@@ -61,7 +62,26 @@ on each invocation. Missing tags are optional. An explicit `RELEASE_ORGANIZATION
 | NotificationTags | NOTIFICATION_TAGS_TAG | Space-separated custom hashtags |
 
 Malformed supported events, configuration errors, AWS errors and permanent delivery errors fail the invocation.
-Exhausted transient delivery errors produce a warning and return. The handler does not forward state reasons.
+Exhausted transient delivery errors produce a warning and return. The handler does not forward the text of state reasons.
+
+## Description and values
+
+Set `TELEGRAM_ALARM_DETAILS=true` to add the alarm's description, its latest values and the threshold
+to `ALARM` notices. Read the descriptions first: everyone in the chat will see them.
+
+~~~text
+🔴 example-api · high-error-rate
+
+┃ 20 or more server errors in 5 minutes. Check the last release.
+┃ Values: 12, 31 (threshold: 20)
+
+#example · #example_api
+#alarm · #production · #us_west_2
+~~~
+
+Up to five values are shown, the newest last, rounded to six significant digits. The line is left out
+without a numeric value and threshold: a state set by hand, missing data, composite and anomaly
+detection alarms. Both parts come from the event and need no permission.
 
 ## Routing by resource tag
 

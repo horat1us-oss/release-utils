@@ -1,5 +1,10 @@
 # Changelog
 
+## [7.4.0] - 2026-12-27
+
+### Added
+- `sendAlarmNotice` accepts a `note`. With `TELEGRAM_ALARM_DETAILS=true` the [CloudWatch handler](docs/aws-cloudwatch-notify.md#description-and-values) adds the alarm's description, latest values and threshold to `ALARM` notices ([#168](https://github.com/horat1us-oss/release-utils/issues/168)).
+
 ## [7.3.1] - 2026-12-21
 
 ### Fixed

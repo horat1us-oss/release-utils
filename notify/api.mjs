@@ -31,7 +31,7 @@ export const sendDeployNotice = (deployment, options) => sendDeployNoticeWith(de
  * Send an alarm from explicit values with the same delivery options as sendDeployNotice.
  * @param {{ name: string, state: AlarmState, previousState?: AlarmState,
  *   organization?: string, project?: string, environment?: string, region?: string,
- *   tags?: string[], alarmUrl?: { url: string, style?: 'link'|'button' } }} alarm
+ *   tags?: string[], alarmUrl?: { url: string, style?: 'link'|'button' }, note?: string }} alarm
  * @param {Parameters<typeof sendDeployNotice>[1] & {
  *   replyTo?: Array<{ chatId: string|number, threadId?: string|number, messageId: number }>
  * }} options

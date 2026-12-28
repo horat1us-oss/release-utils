@@ -19,7 +19,7 @@ function commitVersion(timeZone) {
     if (git("rev-parse", "--is-shallow-repository") === "true") {
         throw new Error("shallow checkout: counting commits needs the full history");
     }
-    const [sha, committed] = git("show", "--no-patch", "--format=%H %ct", "HEAD").split(" ");
+    const [sha, committed] = git("show", "--no-patch", "--no-show-signature", "--format=%H %ct", "HEAD").split(" ");
     const parts = calendar.formatToParts(new Date(committed * 1000));
     const [year, month] = ["year", "month"].map(type => parts.find(part => part.type === type).value);
     return `${year}.${month}.${git("rev-list", "--count", sha)}-${sha.slice(0, 8)}`;

@@ -16,7 +16,7 @@ commit-version [--timezone <name>]
 | `1284` | Number of commits in its history, `git rev-list --count HEAD` |
 | `a1b2c3d4` | First 8 characters of the commit hash |
 
-- The same commit always gets the same version, in every pipeline and on every retry.
+- With the same `--timezone`, a commit always gets the same version, in every pipeline and on every retry.
 - On a branch that is never force-pushed, each commit has a higher number than the ones before it. Commits of
   different branches can share a number; the hash tells them apart.
 - The version is a valid Docker tag. The month keeps its leading zero (`26.01`), which strict SemVer, and so npm, rejects.
@@ -33,8 +33,14 @@ Tag an image with [`docker-build`](docker-build.md), give the application the sa
 CodeBuild for [release notices](aws-codepipeline-notify.md). Assign first and `export` after:
 `export NAME=$(command)` hides a failure.
 
+```yaml
+env:
+  exported-variables:
+    - META_VERSION
+```
+
 ```bash
-APP_VERSION=$(commit-version --timezone Europe/London)
+APP_VERSION=$(commit-version --timezone Europe/London) || exit 1
 export APP_VERSION META_VERSION="$APP_VERSION"
 IMAGE_TAG="$APP_VERSION" DOCKER_BUILD_ARGS=APP_VERSION DOCKER_SKIP_IF_EXISTS=1 docker-build
 ```

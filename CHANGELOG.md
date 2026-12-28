@@ -1,5 +1,10 @@
 # Changelog
 
+## [7.5.0] - 2026-12-29
+
+### Added
+- [`commit-version`](docs/commit-version.md) prints a version computed from the checked-out commit, such as `26.10.1284-a1b2c3d4`: its month, the number of commits and the short hash.
+
 ## [7.4.0] - 2026-12-27
 
 ### Added

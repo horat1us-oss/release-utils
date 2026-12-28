@@ -73,6 +73,7 @@ const binCases = [
     { bin: "release", args: ["bad"], status: 1, stderr: /Invalid Release Type/ },
     { bin: "aws-ecs-deploy", args: ["--help"], status: 0, stdout: /Usage: aws-ecs-deploy/ },
     { bin: "codebuild-export-git-env", args: [], status: 0, stdout: /^\{/ },
+    { bin: "commit-version", args: ["--help"], status: 0, stdout: /Usage: commit-version/ },
     { bin: "docker-build", args: [], status: 0, stdout: /Building docker\.io\// },
     { bin: "export-json-env", args: ["--help"], status: 0, stdout: /Usage: export-json-env/ },
     {

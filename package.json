@@ -1,6 +1,6 @@
 {
   "name": "@horat1us/release-utils",
-  "version": "7.4.0",
+  "version": "7.5.0",
   "description": "CI/CD utilities: release version bumps, Docker image builds, AWS ECS deploys, CodeBuild Git env export and Telegram deploy and alarm notifications",
   "keywords": [
     "release",
@@ -37,6 +37,7 @@
   "homepage": "https://github.com/horat1us-oss/release-utils#readme",
   "bin": {
     "commit-format": "changes/check-title.mjs",
+    "commit-version": "changes/version.mjs",
     "release-changes": "changes/index.mjs",
     "release": "release.mjs",
     "docker-build": "docker/build.sh",

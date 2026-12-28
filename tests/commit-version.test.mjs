@@ -28,7 +28,8 @@ function repo(t) {
     return { cwd, git, commit };
 }
 
-const run = (cwd, ...args) => spawnSync(process.execPath, [bin, ...args], { cwd, encoding: "utf8" });
+// The machine's own time zone must not matter.
+const run = (cwd, ...args) => spawnSync(process.execPath, [bin, ...args], { cwd, encoding: "utf8", env: { ...process.env, TZ: "Europe/Kyiv" } });
 
 function version(cwd, ...args) {
     const { status, stdout, stderr } = run(cwd, ...args);
